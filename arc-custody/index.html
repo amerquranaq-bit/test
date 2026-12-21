@@ -85,13 +85,15 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=v=>{const x=Math.round(v*100)/100;return x===0?'0':x.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(x)?0:2,maximumFractionDigits:2})};
 const N=v=>`<span class="num${v<0?' neg':''}">${f(v)}</span>`;
+const g=v=>{const x=Math.round(v);return (x===0?0:x).toLocaleString('en-US')};
+const G=v=>`<span class="num${Math.round(v)<0?' neg':''}">${g(v)}</span>`;
 const B=v=>v?N(v):'';
 const dt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(2,4):'';
-const sumRows=()=>D.people.map((p,i)=>`<tr data-i="${i}"><td><button class="nb" type="button" data-i="${i}">${esc(p.name)}</button></td><td class="n">${N(p.cash)}</td><td class="n">${N(p.personal)}</td><td class="n tot">${N(p.total)}</td></tr>`).join('');
-const foot=`<tr><td>المجموع</td><td class="n">${N(D.cash)}</td><td class="n">${N(D.personal)}</td><td class="n tot">${N(D.total)}</td></tr>`;
+const sumRows=()=>D.people.map((p,i)=>`<tr data-i="${i}"><td><button class="nb" type="button" data-i="${i}">${esc(p.name)}</button></td><td class="n">${G(p.cash)}</td><td class="n">${G(p.personal)}</td><td class="n tot">${G(p.total)}</td></tr>`).join('');
+const foot=`<tr><td>المجموع</td><td class="n">${G(D.cash)}</td><td class="n">${G(D.personal)}</td><td class="n tot">${G(D.total)}</td></tr>`;
 $('rows').innerHTML=sumRows();$('foot').innerHTML=foot;
 const open=i=>{cur=i;const p=D.people[i];$('dt').textContent=p.name;
- $('pt').innerHTML=N(p.personal);$('ct').innerHTML=N(p.cash);
+ $('pt').innerHTML=G(p.personal);$('ct').innerHTML=G(p.cash);
  $('pb').innerHTML=p.p.length?p.p.map(r=>`<tr><td class="dt num">${dt(r[0])}</td><td>${esc(r[1])}</td><td class="n">${N(r[2])}</td></tr>`).join(''):'<tr><td colspan="3">—</td></tr>';
  $('cb').innerHTML=p.c.length?p.c.map(r=>`<tr><td class="dt num">${dt(r[0])}</td><td>${esc(r[1])}</td><td class="n">${B(r[2])}</td><td class="n">${B(r[3])}</td><td class="n">${N(r[4])}</td></tr>`).join(''):'<tr><td colspan="5">—</td></tr>';
  $('dlg').showModal();$('dlg').scrollTop=0;};
@@ -102,10 +104,10 @@ const root=document.documentElement;
 try{const t=localStorage.getItem('arc-theme');if(t)root.dataset.theme=t}catch(e){}
 $('theme').addEventListener('click',()=>{const d=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const t=d==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('arc-theme',t)}catch(e){}});
 const toast=m=>{$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)};
-const sumSheet=()=>`<h1>أرصدة العهد <small>ARC Consult · 22/12/2026</small></h1><table class="t"><thead><tr><th>الاسم</th><th class="n">العهدة النقدية</th><th class="n">الرصيد الشخصي</th><th class="n">المجموع</th></tr></thead><tbody>${D.people.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${f(p.cash)}</td><td class="n">${f(p.personal)}</td><td class="n"><b>${f(p.total)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>المجموع</td><td class="n">${f(D.cash)}</td><td class="n">${f(D.personal)}</td><td class="n">${f(D.total)}</td></tr></tfoot></table>`;
-const personSheet=p=>`<h1>${esc(p.name)} <small>ARC Consult · 22/12/2026</small></h1><div class="k"><span>العهدة النقدية: <b class="num">${f(p.cash)}</b></span><span>الرصيد الشخصي: <b class="num">${f(p.personal)}</b></span><span>المجموع: <b class="num">${f(p.total)}</b></span></div>
-<h3><span>الرصيد الشخصي</span><b class="num">${f(p.personal)}</b></h3><table class="d"><thead><tr><th>التاريخ</th><th>البيان</th><th class="n">المبلغ</th></tr></thead><tbody>${p.p.length?p.p.map(r=>`<tr><td class="dt num">${dt(r[0])}</td><td>${esc(r[1])}</td><td class="n">${f(r[2])}</td></tr>`).join(''):'<tr><td colspan="3">—</td></tr>'}</tbody></table>
-<h3><span>العهدة النقدية</span><b class="num">${f(p.cash)}</b></h3><table class="d"><thead><tr><th>التاريخ</th><th>البيان</th><th class="n">استلم</th><th class="n">صرف</th><th class="n">الرصيد</th></tr></thead><tbody>${p.c.length?p.c.map(r=>`<tr><td class="dt num">${dt(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]?f(r[2]):''}</td><td class="n">${r[3]?f(r[3]):''}</td><td class="n">${f(r[4])}</td></tr>`).join(''):'<tr><td colspan="5">—</td></tr>'}</tbody></table>`;
+const sumSheet=()=>`<h1>أرصدة العهد <small>ARC Consult · 22/12/2026</small></h1><table class="t"><thead><tr><th>الاسم</th><th class="n">العهدة النقدية</th><th class="n">الرصيد الشخصي</th><th class="n">المجموع</th></tr></thead><tbody>${D.people.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${g(p.cash)}</td><td class="n">${g(p.personal)}</td><td class="n"><b>${g(p.total)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>المجموع</td><td class="n">${g(D.cash)}</td><td class="n">${g(D.personal)}</td><td class="n">${g(D.total)}</td></tr></tfoot></table>`;
+const personSheet=p=>`<h1>${esc(p.name)} <small>ARC Consult · 22/12/2026</small></h1><div class="k"><span>العهدة النقدية: <b class="num">${g(p.cash)}</b></span><span>الرصيد الشخصي: <b class="num">${g(p.personal)}</b></span><span>المجموع: <b class="num">${g(p.total)}</b></span></div>
+<h3><span>الرصيد الشخصي</span><b class="num">${g(p.personal)}</b></h3><table class="d"><thead><tr><th>التاريخ</th><th>البيان</th><th class="n">المبلغ</th></tr></thead><tbody>${p.p.length?p.p.map(r=>`<tr><td class="dt num">${dt(r[0])}</td><td>${esc(r[1])}</td><td class="n">${f(r[2])}</td></tr>`).join(''):'<tr><td colspan="3">—</td></tr>'}</tbody></table>
+<h3><span>العهدة النقدية</span><b class="num">${g(p.cash)}</b></h3><table class="d"><thead><tr><th>التاريخ</th><th>البيان</th><th class="n">استلم</th><th class="n">صرف</th><th class="n">الرصيد</th></tr></thead><tbody>${p.c.length?p.c.map(r=>`<tr><td class="dt num">${dt(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]?f(r[2]):''}</td><td class="n">${r[3]?f(r[3]):''}</td><td class="n">${f(r[4])}</td></tr>`).join(''):'<tr><td colspan="5">—</td></tr>'}</tbody></table>`;
 let dl=null,cur=0;
 (async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
 const makePdf=async(html,name)=>{
